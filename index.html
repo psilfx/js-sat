@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Separating Axis Theorem</title>
+		<script src="js/polygon.js"></script>
+		<script src="js/vector.js"></script>
+		<script src="js/sat.js"></script>
+		<script src="js/visualiser.js"></script>
+	</head>
+	<body>
+		<canvas id="sat-canvas" width="1280" height="720" ></canvas>
+		<style>
+			#gjk-canvas {
+				margin: 0 auto;
+				width: 100%;
+			}
+		</style>
+		<script>
+			const canvas  = document.querySelector( "#sat-canvas" );
+			const context = canvas.getContext( "2d" );
+			context.font  = "20px roboto";
+			const widthH  = ( canvas.width * 0.5 ) | 0;
+			const heightH = ( canvas.height * 0.5 ) | 0;
+			// Создаем два квадрата
+			const square1 = Polygon.CreateSquare( 50 , 50 , 100 , 100 );
+			const square2 = Polygon.CreateSquare( 40 , 40 , 120 , 120 );
+			// Устанавливаем позиции
+			square1.position = CreateVector2F( 100 , 100 );
+			square2.position = CreateVector2F( 130 , 130 ); // Частичное перекрытие
+			// Поворачиваем второй квадрат на 45 градусов
+			square2.rotation = Math.PI / 4; // 45 градусов в радианах
+			let rotateDirection = 1;
+			const moveSpeed     = 1;
+			// Проверяем столкновение
+			<!-- const collisionInfo = SAT.GetCollisionInfo( square1 , square2 ); -->
+			<!-- console.log( "Столкновение:" , collisionInfo.collision ); -->
+			<!-- if ( collisionInfo.collision ) { -->
+				<!-- console.log( "Ось столкновения:" , collisionInfo.axis ); -->
+				<!-- console.log( "Перекрытие:" , collisionInfo.overlap ); -->
+				<!-- console.log( "MTV:" , collisionInfo.mtv ); -->
+				<!-- console.log( "Точка контакта:" , collisionInfo.contactPoint ); -->
+				<!-- // Применить MTV для разделения объектов -->
+				<!-- if ( collisionInfo.mtv ) { -->
+					<!-- // Сдвигаем первый объект в обратном направлении MTV -->
+					<!-- square1.position = SubtractVectors2F( square1.position , MultiplyVector2F( collisionInfo.mtv , 1 ) ); -->
+					<!-- // Или второй объект в направлении MTV -->
+					<!-- //square2.position = SubtractVectors2F( square2.position , MultiplyVector2F( collisionInfo.mtv , -1 ) ); -->
+				<!-- } -->
+			<!-- } -->
+			//Обработчик нажатий клавиш
+			window.addEventListener( "keydown" , function( e ) {
+				if( e.keyCode == 87 ) { //W
+					square1.Translate( CreateVector2F( 0 , -moveSpeed ) );
+				}
+				if( e.keyCode == 83 ) { //S
+					square1.Translate( CreateVector2F( 0 , moveSpeed ) );
+				}
+				if( e.keyCode == 65 ) { //A
+					square1.Translate( CreateVector2F( -moveSpeed , 0 ) );
+				}
+				if( e.keyCode == 68 ) { //D
+					square1.Translate( CreateVector2F( moveSpeed , 0 ) );
+				}
+				if( e.keyCode == 69 ) { //E
+					rotateDirection = 1;
+				}
+				if( e.keyCode == 81 ) { //Q
+					rotateDirection = -1;
+				}
+			});
+			function Frame() {
+				context.clearRect( 0 , 0 , canvas.width , canvas.height );
+				const collisionInfo = SAT.GetCollisionInfo( square1 , square2 );
+				SATVisualizer.DrawPolygon( context , square1 , 'blue' );
+				SATVisualizer.DrawPolygon( context , square2 , 'red' );
+			//	SATVisualizer.DrawCollisionInfo( context , collisionInfo , 'green' );
+				if ( collisionInfo.collision ) square1.position = SubtractVectors2F( square1.position , MultiplyVector2F( collisionInfo.mtv , 1 ) );
+				square1.rotation += 0.01 * rotateDirection; 
+				window.requestAnimationFrame( Frame );
+			}
+			window.requestAnimationFrame( Frame );
+		</script>
+	</body>
+</html>
